@@ -2,7 +2,7 @@ name: Render first automotive Reel
 
 on:
   push:
-    branches: [reels-first-render]
+    branches: [main, reels-first-render]
     paths:
       - "src/car_reel.py"
       - ".github/workflows/render-car-reel.yml"
