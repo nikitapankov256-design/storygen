@@ -64,7 +64,7 @@ def build(sc: Script, footage: str, out: str, workdir: str) -> None:
          "-map", "[a]", "-c:a", "aac", "-b:a", "160k", "-y", audio])
     srt = os.path.join(workdir, "captions.srt")
     write_srt(sc, srt)
-    vf = f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,subtitles={srt}:force_style='FontName=DejaVu Sans,FontSize=26,Outline=2,Shadow=1,MarginV=190,Alignment=2'"
+    vf = f"scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,subtitles={srt}:force_style='FontName=DejaVu Sans,FontSize=18,Outline=2,Shadow=1,MarginV=170,Alignment=2'"
     run(["ffmpeg", "-hide_banner", "-v", "error", "-stream_loop", "-1", "-i", footage,
          "-i", audio, "-vf", vf, "-map", "0:v:0", "-map", "1:a:0", "-t", f"{sc.duration:.3f}",
          "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-pix_fmt", "yuv420p",
