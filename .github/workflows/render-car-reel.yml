@@ -5,6 +5,7 @@ on:
     branches: [main, reels-first-render]
     paths:
       - "src/car_reel.py"
+      - "src/footage_reel.py"
       - ".github/workflows/render-car-reel.yml"
   workflow_dispatch:
 
@@ -21,20 +22,34 @@ jobs:
       - name: Install system tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          sudo apt-get install -y ffmpeg fonts-dejavu-core curl
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: Install Python dependencies
         run: python -m pip install --upgrade pip && pip install -r requirements.txt
-      - name: Render vertical MP4
+      - name: Download openly licensed portrait footage
+        run: |
+          curl --fail --location --retry 3 --retry-delay 2 \
+            -A "StorygenReelBot/1.0 (https://github.com/nikitapankov256-design/storygen)" \
+            "https://commons.wikimedia.org/wiki/Special:Redirect/file/Auto_mechanic_2.webm" \
+            -o licensed-footage.webm
+          test -s licensed-footage.webm
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 licensed-footage.webm
+      - name: Render narrated Reel with real footage
         run: |
           cd src
-          python car_reel.py --topic "Почему машину тянет в сторону" --out ../car-reel.mp4 --workdir ../.car-reel-work
+          python footage_reel.py --footage ../licensed-footage.webm --out ../car-reel.mp4 --workdir ../.footage-reel-work
       - name: Verify MP4
         run: |
           test -s car-reel.mp4
+          dims=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 car-reel.mp4)
+          echo "VIDEO_DIMENSIONS=$dims"
+          test "$dims" = "1080x1920"
+          audio_streams=$(ffprobe -v error -select_streams a:0 -show_entries stream=index -of csv=p=0 car-reel.mp4 | wc -l)
+          echo "AUDIO_STREAMS=$audio_streams"
+          test "$audio_streams" -ge 1
           ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 car-reel.mp4
       - name: Upload MP4 artifact
         uses: actions/upload-artifact@v4
