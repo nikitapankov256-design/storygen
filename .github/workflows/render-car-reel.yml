@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   render:
@@ -58,3 +58,16 @@ jobs:
           path: car-reel.mp4
           if-no-files-found: error
           retention-days: 7
+      - name: Publish public video URL
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: reel-2026-12-10
+          name: Automotive Reel — 10 December 2026
+          body: |
+            Original Russian automotive Reel.
+            Footage: DaSupremo, Wikimedia Commons, CC BY-SA 4.0 (edited).
+            This derivative video is shared under CC BY-SA 4.0.
+          files: car-reel.mp4
+          draft: false
+          prerelease: false
+          generate_release_notes: false
